@@ -91,36 +91,20 @@ KDE Plasma/Bazzite에서 실행을 확인했습니다. 다른 리눅스 데스�
 ```bash
 ./build.sh           # 폴더 형태로 빌드
 ./build.sh onefile   # 단일 실행 파일로 빌드
+./build.sh appimage  # 휴대용 AppImage
 ```
 
 폴더 빌드는 `./dist/run_faint.dist/faint`, 단일 파일 빌드는 `./dist/faint`로 실행합니다. 폴더 빌드를 배포할 때는 `run_faint.dist` 폴더 전체를 전달하세요.
 
+AppImage 빌드는 폴더 빌드를 `dist/Faint-<버전>-<아키텍처>.AppImage` 하나로 묶습니다. 처음 실행하면 `appimagetool`을 `.build-tools/appimage/` 아래 내려받습니다(`APPIMAGETOOL=/경로/appimagetool`으로 대체 가능) FUSE가 없는 컨테이너에서도 동작합니다. 시스템 라이브러리를 묶는 다른 AppImage와 마찬가지로, 빌드한 머신과 같거나 더 새로운 glibc를 쓰는 시스템을 대상으로 합니다.
+
 일반 리눅스 빌드는 `FAINT_KDE=0 ./build.sh`를 사용합니다. 빌드 과정에서 의존성을 다운로드하며, 배포할 환경에서도 실행을 확인해야 합니다.
+
+간단히 `./build_appimage.sh` 스크립트를 실행해도 같은 결과를 얻을 수 있습니다. 이 스크립트는 일반 리눅스 빌드(`FAINT_KDE=0`)로 AppImage를 만듭니다.
+
+AppImage로 설치와 배포를 대신합니다. 파일을 원하는 곳에 복사해 실행하면 끝이며 별도의 설치·제거 프로그램이 없습니다. 제거는 파일을 삭제하면 되고, 저장한 그림과 환경설정은 AppImage 밖에 보관되므로 유지됩니다.
 
 ## KDE 클립보드 기록
 
 다른 앱에 이미지가 붙여넣어지지만 **Super+V** 목록에 없다면 KDE 클립보드 설정에서 **명시적으로 복사한 이미지 데이터(Image data copied explicitly)**를 켜세요. 이전 버전에서는 **이미지 무시(Ignore images)**를 해제합니다.
 
-## 설치
-
-```bash
-./install.sh
-```
-
-단일 실행 파일을 빌드해 `~/.local/bin/faint`에 설치하고, 현재 사용자의 앱 검색과 PNG·JPEG·WebP·BMP·GIF **다른 앱으로 열기** 목록에 **Faint**를 등록합니다. 관리자 권한이 필요하지 않으며 기존 이미지 기본 앱은 유지되며 `.faint`는 Faint로 연결됩니다. 업데이트할 때도 같은 명령을 실행하세요. 설치된 앱은 소스 폴더와 독립적으로 실행됩니다.
-
-실행 파일 설치 위치를 바꾸려면 `FAINT_INSTALL_DIR=/원하는/경로 ./install.sh`를 사용하세요. 앱 등록 위치는 `XDG_DATA_HOME` 설정을 따릅니다.
-
-## 삭제
-
-```bash
-./uninstall.sh
-```
-
-설치한 실행 파일과 앱 등록을 삭제하고 앱 목록을 갱신합니다. 저장한 그림, 소스 코드, 환경설정은 유지됩니다. 설치 경로를 지정했다면 같은 값으로 실행하세요: `FAINT_INSTALL_DIR=/원하는/경로 ./uninstall.sh`. `XDG_DATA_HOME`도 설치할 때와 같은 설정을 사용하세요.
-
-## 파일 관리자에서 열기
-
-`./install.sh`를 실행하면 PNG·JPEG·WebP·BMP·GIF **다른 앱으로 열기** 목록에도 Faint가 자동 등록됩니다. Dolphin에서 이미지를 우클릭하고 **다른 앱으로 열기 → Faint**를 선택하세요. 별도 등록 명령은 필요하지 않습니다. `./uninstall.sh`는 이 등록도 해제하고 앱 목록을 갱신합니다. 기존 이미지 기본 앱은 변경하지 않습니다.
-
-`.faint`는 전용 프로젝트 형식으로 등록되어 기본적으로 Faint로 열립니다. 삭제 시 파일 형식 등록과 Faint 연결도 해제합니다. WebP·JPEG·BMP·GIF의 불러오기·저장·레이어 드롭을 지원합니다. GIF는 첫 프레임을 불러오며 최대 256색·투명/불투명의 정지 이미지로 저장합니다. JPEG·BMP는 흰 배경으로 저장합니다.

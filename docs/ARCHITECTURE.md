@@ -100,4 +100,4 @@ python tools/verify_refactor.py /path/to/pre-refactor/app.py
 
 `storage.RASTER_FORMATS`는 저장 인코더와 레이어 드롭 확장자의 기준입니다. PNG·WebP는 알파를 유지하고 JPEG·BMP는 흰 배경에 합칩니다. GIF는 Qt가 첫 프레임을 읽고 Pillow가 정지 GIF를 저장합니다. 255색으로 양자화하고 255번 인덱스를 투명색으로 예약하며 알파 128 미만을 투명하게 처리합니다.
 
-`assets/faint-mime.xml`은 ZIP 기반 프로젝트를 `application/x-faint`로 식별합니다. `tools/install_desktop.py`가 MIME 데이터베이스와 데스크톱 항목을 설치하고, `tools/project_mime.py`가 이 형식의 사용자 기본 앱만 Faint로 지정합니다. 삭제 시 같은 도구가 Faint 참조만 제거해 다른 파일 형식의 기본 앱과 사용자 주석을 유지합니다.
+`assets/faint-mime.xml`은 ZIP 기반 프로젝트를 `application/x-faint`로 식별합니다. AppImage 빌드는 이 MIME 정의와 데스크톱 항목을 AppDir(`usr/share/mime/packages`, `usr/share/applications`)에 함께 담아 배포하므로, AppImage를 시스템에 등록하면 파일 형식 정보와 앱 메뉴 항목이 함께 제공됩니다.

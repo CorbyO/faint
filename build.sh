@@ -6,11 +6,12 @@ cd -- "$project_dir"
 
 mode="${1:-standalone}"
 case "$mode" in
-    standalone|onefile) ;;
+    standalone|onefile|appimage) ;;
     -h|--help)
-        echo "Usage: ./build.sh [standalone|onefile]"
+        echo "Usage: ./build.sh [standalone|onefile|appimage]"
         echo "Default: KDE standalone using system Python/PySide6 and GCC or Clang."
         echo "Missing Fedora Python headers are extracted locally from the matching RPM."
+        echo "appimage builds the standalone bundle first and packages it as an AppImage."
         echo "Set FAINT_KDE=0 for the generic pip-Qt build (uses uv if needed)."
         exit 0
         ;;
@@ -37,12 +38,18 @@ fi
 # The default build uses the same system PySide6/Qt as run.sh.
 # FAINT_KDE=0 retains the generic pip-Qt build for non-KDE targets.
 if [[ "${FAINT_KDE:-1}" == 1 ]]; then
+    if [[ "$mode" == appimage ]]; then
+        bash "$project_dir/tools/build_kde.sh" standalone
+        exec bash "$project_dir/tools/make_appimage.sh"
+    fi
     exec bash "$project_dir/tools/build_kde.sh" "$mode"
 fi
 
 build_venv="$project_dir/.venv-build"
-if [[ ! -x "$build_venv/bin/python" ]]; then
-    "${PYTHON:-python3}" -m venv "$build_venv"
+# A distro upgrade can leave the venv's interpreter symlink dangling.
+if [[ ! -x "$build_venv/bin/python" ]] \
+    || ! "$build_venv/bin/python" -c 'import sys' >/dev/null 2>&1; then
+    "${PYTHON:-python3}" -m venv --clear "$build_venv"
 fi
 build_python="$build_venv/bin/python"
 
@@ -87,8 +94,13 @@ qt_korean_catalog="$("$build_python" -c 'from pathlib import Path; from PySide6.
 if [[ -f "$qt_korean_catalog" ]]; then
     qt_translation_flags+=("--include-data-files=$qt_korean_catalog=faint_translations/qtbase_ko.qm")
 fi
+# appimage mode first produces the standalone bundle, then packages it.
+nuitka_mode="$mode"
+if [[ "$mode" == appimage ]]; then
+    nuitka_mode="standalone"
+fi
 "$build_python" -m nuitka \
-    --mode="$mode" \
+    --mode="$nuitka_mode" \
     "${qt_translation_flags[@]}" \
     --include-data-files="$project_dir/assets/faint.svg=assets/faint.svg" \
     --enable-plugin=pyside6 \
@@ -96,6 +108,9 @@ fi
     --output-filename=faint \
     "$project_dir/run_faint.py"
 
+if [[ "$mode" == appimage ]]; then
+    exec bash "$project_dir/tools/make_appimage.sh"
+fi
 if [[ "$mode" == standalone ]]; then
     echo "Build complete: $project_dir/dist/run_faint.dist/faint"
     echo "Distribute the entire dist/run_faint.dist directory."

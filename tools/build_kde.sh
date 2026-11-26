@@ -6,8 +6,10 @@ mode="${1:-standalone}"
 system_python="${FAINT_SYSTEM_PYTHON:-/usr/bin/python3}"
 "$system_python" -c 'from PySide6.QtCore import qVersion; print("Building with system Qt", qVersion())'
 build_venv="$project_dir/.venv-build-kde"
-if [[ ! -x "$build_venv/bin/python" ]]; then
-    "$system_python" -m venv --system-site-packages "$build_venv"
+# A distro upgrade can leave the venv's interpreter symlink dangling.
+if [[ ! -x "$build_venv/bin/python" ]] \
+    || ! "$build_venv/bin/python" -c 'import sys' >/dev/null 2>&1; then
+    "$system_python" -m venv --clear --system-site-packages "$build_venv"
 fi
 build_python="$build_venv/bin/python"
 export PATH="$build_venv/bin:$PATH"

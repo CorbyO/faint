@@ -95,34 +95,20 @@ On a KDE system with system PySide6 and a C compiler installed:
 ```bash
 ./build.sh           # Folder build
 ./build.sh onefile   # Single executable
+./build.sh appimage  # Portable AppImage
 ```
 
 Run the folder build with `./dist/run_faint.dist/faint`, or the single-file build with `./dist/faint`. When sharing a folder build, include the entire `run_faint.dist` folder.
 
+The AppImage build packages the folder build into `dist/Faint-<version>-<arch>.AppImage`. The first run downloads `appimagetool` into `.build-tools/appimage/` (override with `APPIMAGETOOL=/path/to/appimagetool`), and it works in containers without FUSE. Like any AppImage built from system libraries, it targets systems with the same or newer glibc than the build machine.
+
 For a general Linux build, use `FAINT_KDE=0 ./build.sh`. Builds download dependencies and should be tested on the target system.
+
+Alternatively, use the convenience script `./build_appimage.sh`, which runs the generic build with AppImage output:
+
+The AppImage is the way to install and distribute Faint: copy the file anywhere and run it — no installer or uninstaller is needed. Remove the file to uninstall; saved images and preferences live outside the AppImage and are kept.
 
 ## KDE clipboard history
 
 If an image pastes into other apps but does not appear in **Super+V**, enable **Image data copied explicitly** in KDE's clipboard history settings. On older versions, turn off **Ignore images**.
 
-## Install
-
-```bash
-./install.sh
-```
-
-This builds a single executable, installs it to `~/.local/bin/faint`, and registers **Faint** in app search and the PNG/JPEG/WebP/BMP/GIF **Open With** list for your user. No administrator privileges are needed; existing image default apps stay unchanged. `.faint` projects are registered to open with Faint. Run the same command again to update. The installed app works independently of the source folder.
-
-To choose a different executable directory, use `FAINT_INSTALL_DIR=/your/path ./install.sh`. Application registration follows `XDG_DATA_HOME` when set.
-
-## Uninstall
-
-```bash
-./uninstall.sh
-```
-
-Removes the installed executable and app registration, then refreshes the app list. Saved images, source files and preferences are preserved. If you installed to a custom directory, use the same `FAINT_INSTALL_DIR` value: `FAINT_INSTALL_DIR=/your/path ./uninstall.sh`. Use the same `XDG_DATA_HOME` setting as during installation.
-
-## Open from a file manager
-
-`./install.sh` automatically registers Faint in the PNG/JPEG/WebP/BMP/GIF **Open With** list. In Dolphin, right-click an image and choose **Open With → Faint**. No separate registration command is needed. `./uninstall.sh` removes this registration and refreshes the app list. Existing image default apps are not changed. The `.faint` extension is registered as a Faint project and opens with Faint by default; uninstall removes its type registration and Faint association.
